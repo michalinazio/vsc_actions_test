@@ -1,3 +1,4 @@
+
 # This is a basic workflow to help you get started with Actions
 
 name: pierwszy_przeplyw
@@ -12,7 +13,7 @@ name: pierwszy_przeplyw
     #- cron: '*/2 * * * *'
 
 on:
-  workflow_dispatch: 
+  workflow_dispatch:
     inputs:
       wybor_klienta:
         description: 'Wybor klienta: '
@@ -29,83 +30,99 @@ on:
         required: false
         type: string
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+# A workflow run is made up of one or more jobs
+# that can run sequentially or in parallel
+
 jobs:
-  # This workflow contains a single job called "build"
-    moje_pierwsze_zadanie:
+  moje_pierwsze_zadanie:
+
     # The type of runner that the job will run on
-      # runs-on: debian13_runner1
-      runs-on: ubuntu-latest
+    # runs-on: debian13_runner1
+    runs-on: ubuntu-latest
 
     # Zmienne środowiskowe dla kroków w jobie
-      env:
-        NFT_URL: https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
-        NFT_DIR: downloads
-        NFT_FILE: nftables-1.0.6.1.tar.xz
-        NFT_KEY_FILE: downloads/nftables.url
+    env:
+      NFT_URL: https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+      NFT_DIR: downloads
+      NFT_FILE: nftables-1.0.6.1.tar.xz
+      NFT_KEY_FILE: downloads/nftables.url
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
-      steps:
-        - name: Sprawdzamy wersję Python
-          run: python3 -V
+    # Steps represent the tasks in the job
+    steps:
 
-        - name: Wyświetl aktualny katalog roboczy
-          run: pwd
+      - name: Sprawdzamy wersję Python
+        run: python3 -V
 
-        - name: Wyświetl listę plików
-          run: ls -la
+      - name: Wyświetl aktualny katalog roboczy
+        run: pwd
 
-        - name: Pobierz źródła nftables
-          run: wget https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+      - name: Wyświetl listę plików
+        run: ls -la
 
-          
-# Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-        - uses: actions/checkout@v4
+      # Checks-out your repository under $GITHUB_WORKSPACE
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
 
-# --- CACHE NFTABLES ---
+      # --- CACHE NFTABLES ---
+
       # Tworzymy katalog na pliki i zapisujemy URL do pliku,
-      # który posłuży jako "materiał do hashowania" dla klucza cache.
-        - name: Przygotuj katalog i plik z URL do klucza cache
-          run: |
-            mkdir -p "$NFT_DIR"
-            echo "$NFT_URL" > "$NFT_KEY_FILE"
-            echo "Klucz cache będzie bazował na zawartości: $NFT_KEY_FILE"
+      # który posłuży jako materiał do hashowania dla klucza cache.
+
+      - name: Przygotuj katalog i plik z URL do klucza cache
+        run: |
+          mkdir -p "$NFT_DIR"
+          echo "$NFT_URL" > "$NFT_KEY_FILE"
+          echo "Klucz cache będzie bazował na zawartości: $NFT_KEY_FILE"
 
       # Przywrócenie/zapis cache dla pliku .tar.xz
-      # Gdy URL się zmieni, zmieni się hash pliku z URL, więc utworzy się nowy cache.
-      #   - name: Przywróć/zapisz cache dla nftables
-      #     id: cache-nft
-      #     uses: actions/cache@v6
-      #     with:
-      #       path: ${{ env.NFT_DIR }}/nftables-1.0.6.1.tar.xz
-      #       key: nftables-${{ runner.os }}-${{ hashFiles(env.NFT_KEY_FILE) }}
-      #     # Możesz dodać restore-keys, jeśli chcesz fallback do starszych wersji:
-      #     # restore-keys: |
-      #     #   nftables-${{ runner.os }}-
+      # Gdy URL się zmieni, zmieni się hash pliku z URL,
+      # więc utworzy się nowy cache.
 
-      # # Pobranie pliku tylko, jeśli nie było trafienia w cache.
-      #   - name: Pobierz nftables (jeśli brak w cache)
-      #     if: steps.cache-nft.outputs.cache-hit != 'true'
-      #     run: |
-      #       echo "Brak trafienia w cache — pobieram z: $NFT_URL"
-      #       curl -fL "$NFT_URL" -o "$NFT_DIR/$NFT_FILE"
-      #       ls -lh "$NFT_DIR"
+      - name: Przywróć/zapisz cache dla nftables
+        id: cache-nft
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NFT_DIR }}/${{ env.NFT_FILE }}
+          key: nftables-${{ runner.os }}-${{ hashFiles('downloads/nftables.url') }}
 
-        - name: Tworzenie zmiennej z wersją jądra systemu operacyjnego
-          run: |
-            JADRO=$(uname -a)
-            echo "Jądro w systemie to $JADRO"
+          # Możesz dodać restore-keys, jeśli chcesz fallback do starszych wersji:
+          # restore-keys: |
+          #   nftables-${{ runner.os }}-
 
-        - name: Wyświetl zawartość zmiennej jądro
-          run: echo "Jądro w systemie to $JADRO"
+      # Pobranie pliku tylko, jeśli nie było trafienia w cache.
 
-        - name: Wyświetl listę plików po checkout
-          run: ls -la
+      - name: Pobierz nftables (jeśli brak w cache)
+        if: steps.cache-nft.outputs.cache-hit != 'true'
+        run: |
+          echo "Brak trafienia w cache — pobieram z: $NFT_URL"
+          curl -fL "$NFT_URL" -o "$NFT_DIR/$NFT_FILE"
+          ls -lh "$NFT_DIR"
 
-        - name: Testujemy zmienne input
-          run: |
-            echo "Wybrałeś klienta: $KLIENT"
-            echo "Podane imię i nazwisko: ${{ inputs.nazwa_operatora }}"
-          env:
-            KLIENT: ${{ inputs.wybor_klienta }}
+      - name: Wyświetl zawartość katalogu downloads
+        run: ls -lh "$NFT_DIR"
+
+      # Tworzenie zmiennej z wersją jądra systemu operacyjnego
+
+      - name: Tworzenie zmiennej z wersją jądra systemu operacyjnego
+        run: |
+          JADRO=$(uname -a)
+          echo "JADRO=$JADRO" >> "$GITHUB_ENV"
+          echo "Jądro w systemie to $JADRO"
+
+      - name: Wyświetl zawartość zmiennej jądro
+        run: echo "Jądro w systemie to $JADRO"
+
+      - name: Wyświetl listę plików po checkout
+        run: ls -la
+
+      # Testowanie zmiennych input
+
+      - name: Testujemy zmienne input
+        run: |
+          echo "Wybrałeś klienta: $KLIENT"
+          echo "Podane imię i nazwisko: $NAZWA_OPERATORA"
+        env:
+          KLIENT: ${{ inputs.wybor_klienta }}
+          NAZWA_OPERATORA: ${{ inputs.nazwa_operatora }}
+
         
