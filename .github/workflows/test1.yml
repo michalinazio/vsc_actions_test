@@ -32,41 +32,35 @@ on:
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "build"
-  moje_pierwsze_zadanie:
+    moje_pierwsze_zadanie:
     # The type of runner that the job will run on
-    runs-on: ubuntu-latest
+      # runs-on: debian13_runner1
+      runs-on: ubuntu-latest
 
     # Steps represent a sequence of tasks that will be executed as part of the job
-    steps:
-      - name: Sprawdzamy wersję Python
-        run: python -V
+      steps:
+        - name: Sprawdzamy wersję Python
+          run: python3 -V
 
-      - name: Wyświetl aktualny katalog roboczy
-        run: pwd
+        - name: Wyświetl aktualny katalog roboczy
+          run: pwd
 
-      - name: Wyświetl listę plików
-        run: ls -a
+        - name: Wyświetl listę plików
+          run: ls -la
 
-      - name: Setup Python
-        uses: actions/setup-python@v7.0.0
-        with:
-    # Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset.
-          python-version: '3.16.0-alpha.3'
+        - name: Pobierz źródła nftables
+          run: wget https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
 
-      - name: Pobierz zrodla nftables
-        run: wget https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+# Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+        - uses: actions/checkout@v4
 
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+        - name: Wyświetl listę plików po checkout
+          run: ls -la
 
-      - name: Wyświetl listę plików po checkout
-        run: ls -a
-
-      - name: Testowanie zmiennych input
-        run: |
-          echo "Wybrany klient: $KLIENT"
-          echo "Podane imie i nazwisko: ${{inputs.nazwa_operatora}}"
-        env:
-          KLIENT: ${{inputs.wybor_klienta}}
-          NAZWA_OPERATORA: ${{github.event.inputs.nazwa_operatora}}
+        - name: Testujemy zmienne input
+          run: |
+            echo "Wybrałeś klienta: $KLIENT"
+            echo "Podane imię i nazwisko: ${{ inputs.nazwa_operatora }}"
+          env:
+            KLIENT: ${{ inputs.wybor_klienta }}
         
