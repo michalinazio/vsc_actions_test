@@ -69,11 +69,19 @@ jobs:
       # który posłuży jako materiał do hashowania dla klucza cache.
 
       - name: Przygotuj katalog i plik z URL do klucza cache
+        env:
+          NFT_URL: https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+          NFT_DIR: downloads
+          NFT_KEY_FILE: downloads/nftables.url
         run: |
+          echo "NFT_URL = '$NFT_URL'"
+          echo "NFT_DIR = '$NFT_DIR'"
+          echo "NFT_KEY_FILE = '$NFT_KEY_FILE'"
+
           mkdir -p "$NFT_DIR"
           echo "$NFT_URL" > "$NFT_KEY_FILE"
-          echo "Klucz cache będzie bazował na zawartości: $NFT_KEY_FILE"
 
+          echo "Przygotowanie zakończone."
       # Przywrócenie/zapis cache dla pliku .tar.xz
       # Gdy URL się zmieni, zmieni się hash pliku z URL,
       # więc utworzy się nowy cache.
