@@ -7,9 +7,12 @@ name: pierwszy_przeplyw
   # Triggers the workflow on push or pull request events but only for the "main" branch
   #push:
 
+#on:
+  #schedule:
+    #- cron: '*/2 * * * *'
+
 on:
-  schedule:
-    - cron: '*/2 * * * *'
+  workflow_dispatch: 
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
