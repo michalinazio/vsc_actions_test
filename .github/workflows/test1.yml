@@ -13,6 +13,21 @@ name: pierwszy_przeplyw
 
 on:
   workflow_dispatch: 
+    inputs:
+      wybor_klienta:
+        description: 'Wybor klienta: '
+        required: true
+        default: 'Contoso'
+        type: choice
+        options:
+          - Contoso
+          - Nwtraders
+          - Arcacorp
+
+      nazwa_operatora:
+        description: 'Podaj imie i nazwisko: '
+        required: false
+        type: string
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
