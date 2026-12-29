@@ -38,11 +38,11 @@ jobs:
       runs-on: ubuntu-latest
 
     # Zmienne środowiskowe dla kroków w jobie
-      # env:
-        # NFT_URL: https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
-        # NFT_DIR: downloads
-        # NFT_FILE: nftables-1.0.6.1.tar.xz
-        # NFT_KEY_FILE: downloads/nftables.url
+      env:
+        NFT_URL: https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+        NFT_DIR: downloads
+        NFT_FILE: nftables-1.0.6.1.tar.xz
+        NFT_KEY_FILE: downloads/nftables.url
 
     # Steps represent a sequence of tasks that will be executed as part of the job
       steps:
