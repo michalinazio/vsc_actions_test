@@ -41,7 +41,7 @@ jobs:
   drugie_zadanie:
     runs-on: ubuntu-latest
     needs: testy_warunku
-    if: failure()
+    if: always()
     steps:
       - name: Drugie zadanie
         run: echo "Drugie zadanie"
