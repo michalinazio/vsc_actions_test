@@ -53,6 +53,9 @@ jobs:
     # Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset.
           python-version: '3.16.0-alpha.3'
 
+      - name: Pobierz zrodla nftables
+        run: wget https://www.netfilter.org/projects/nftables/files/nftables-1.0.6.1.tar.xz
+
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
