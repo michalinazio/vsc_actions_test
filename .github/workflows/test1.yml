@@ -58,3 +58,12 @@ jobs:
 
       - name: Wyświetl listę plików po checkout
         run: ls -a
+
+      - name: Testowanie zmiennych input
+        run: |
+          echo "Wybrany klient: $KLIENT"
+          echo "Podane imie i nazwisko: ${{inputs.nazwa_operatora}}"
+        env:
+          KLIENT: ${{inputs.wybor_klienta}}
+          NAZWA_OPERATORA: ${{github.event.inputs.nazwa_operatora}}
+        
